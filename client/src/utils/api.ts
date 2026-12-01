@@ -16,9 +16,10 @@ const api = axios.create({
 
 export const spotifyApi = {
   // Search for artists
-  searchArtists: async (query: string): Promise<SearchArtistsResponse> => {
+  searchArtists: async (query: string, signal?: AbortSignal): Promise<SearchArtistsResponse> => {
     const response = await api.get(
       `/search_artists?query=${encodeURIComponent(query)}`,
+      { signal },
     );
     return response.data;
   },

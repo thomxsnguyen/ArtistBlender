@@ -13,6 +13,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
     <div className="flex items-center justify-center space-x-6 mb-8 animate-fade-in-up animation-delay-200">
       {/* Previous Button */}
       <button
+        aria-label="Previous track"
         onClick={() => onPlaybackAction("previous")}
         className="text-spotify-text-subdued hover:text-white transition-colors duration-200 p-2 hover:bg-spotify-medium-gray rounded-full"
       >
@@ -23,6 +24,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
 
       {/* Play/Pause Button */}
       <button
+        aria-label={isPlaying ? "Pause" : "Play"}
         onClick={() => onPlaybackAction(isPlaying ? "pause" : "play")}
         className="bg-white hover:bg-gray-200 text-black rounded-full p-4 transition-all duration-200 hover:scale-105 shadow-lg"
       >
@@ -39,6 +41,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
 
       {/* Next Button */}
       <button
+        aria-label="Next track"
         onClick={() => onPlaybackAction("next")}
         className="text-spotify-text-subdued hover:text-white transition-colors duration-200 p-2 hover:bg-spotify-medium-gray rounded-full"
       >

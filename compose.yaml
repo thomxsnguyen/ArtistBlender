@@ -6,6 +6,8 @@ services:
       CLIENT_SECRET: ${CLIENT_SECRET:?Set CLIENT_SECRET in .env}
       REDIRECT_URI: ${REDIRECT_URI:-http://127.0.0.1:8000/callback}
       PORT: "8000"
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      FRONTEND_URL: http://127.0.0.1:5173
     ports:
       - "127.0.0.1:8000:8000"
 

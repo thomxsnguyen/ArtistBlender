@@ -18,9 +18,11 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Artist[]>([]);
+  const [searchError, setSearchError] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,18 +44,25 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
       clearTimeout(searchTimeoutRef.current);
     }
 
+    let active = true;
+    const controller = new AbortController();
+    setSearchError("");
+    setActiveIndex(0);
     if (searchQuery.trim()) {
       setIsSearching(true);
       searchTimeoutRef.current = setTimeout(async () => {
         try {
-          const results = await spotifyApi.searchArtists(searchQuery);
+          const results = await spotifyApi.searchArtists(searchQuery, controller.signal);
+          if (!active) return;
           setSearchResults(results.artists);
           setShowDropdown(true);
         } catch (error) {
+          if (!active) return;
           console.error("Search error:", error);
+          setSearchError("Search failed. Edit your search to retry, or reconnect Spotify.");
           setSearchResults([]);
         } finally {
-          setIsSearching(false);
+          if (active) setIsSearching(false);
         }
       }, 300);
     } else {
@@ -63,6 +72,8 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
     }
 
     return () => {
+      active = false;
+      controller.abort();
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
       }
@@ -70,6 +81,7 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
   }, [searchQuery]);
 
   const handleArtistSelect = (artist: Artist) => {
+    if (selectedArtists.length >= 10) { setSearchError("Choose up to 10 artists."); return; }
     if (!selectedArtists.some((a) => a.id === artist.id)) {
       onArtistsChange([...selectedArtists, artist]);
     }
@@ -108,6 +120,17 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
             </svg>
           </div>
           <input
+            aria-label="Search artists"
+            role="combobox"
+            aria-expanded={showDropdown}
+            aria-controls="artist-results"
+            aria-activedescendant={showDropdown && searchResults[activeIndex] ? `artist-${activeIndex}` : undefined}
+            onKeyDown={e => {
+              if (e.key === "Escape") setShowDropdown(false);
+              if (e.key === "ArrowDown") { e.preventDefault(); setShowDropdown(true); setActiveIndex(i => Math.min(i + 1, searchResults.length - 1)); }
+              if (e.key === "ArrowUp") { e.preventDefault(); setActiveIndex(i => Math.max(i - 1, 0)); }
+              if (e.key === "Enter" && showDropdown && searchResults[activeIndex]) { e.preventDefault(); handleArtistSelect(searchResults[activeIndex]); }
+            }}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -116,6 +139,7 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
           />
           {searchQuery && (
             <button
+              aria-label="Clear search"
               onClick={clearSearch}
               className="absolute inset-y-0 right-0 pr-4 flex items-center text-white hover:text-spotify-green transition-all duration-200 hover:scale-110 active:scale-95"
             >
@@ -141,11 +165,16 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
           )}
         </div>
 
+        {searchError && <p role="alert">{searchError}</p>}
+        {showDropdown && !isSearching && !searchResults.length && <p role="status">No artists found.</p>}
         {/* Search Results Dropdown */}
         {showDropdown && searchResults.length > 0 && (
-          <div className="mt-3 bg-neutral-900 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_25px_50px_rgba(0,0,0,0.6)] max-h-80 overflow-y-auto animate-modal-slide-up">
+          <div id="artist-results" role="listbox" className="mt-3 bg-neutral-900 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_25px_50px_rgba(0,0,0,0.6)] max-h-80 overflow-y-auto animate-modal-slide-up">
             {searchResults.map((artist, index) => (
               <button
+                id={`artist-${index}`}
+                role="option"
+                aria-selected={index === activeIndex}
                 key={artist.id}
                 onClick={() => handleArtistSelect(artist)}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-all duration-300 text-left group hover:scale-[1.02] transform-gpu"
@@ -216,11 +245,12 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
                   )}
                   {/* Subtle remove button in top-right corner */}
                   <button
+                    aria-label={`Remove ${artist.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRemoveArtist(artist.id);
                     }}
-                    className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 hover:bg-black/80 transition-all duration-200 hover:scale-110 active:scale-95"
+                    className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 backdrop-blur-sm opacity-100 hover:bg-black/80 transition-all duration-200 hover:scale-110 active:scale-95"
                   >
                     <svg
                       className="w-3.5 h-3.5 text-white"
@@ -271,7 +301,7 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
                 >
                   <path d="M8 5v14l11-7z" />
                 </svg>
-                <span>Shuffle & Play</span>
+                <span>Generate mix</span>
               </>
             )}
           </button>
