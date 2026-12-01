@@ -10,6 +10,26 @@ Ever wanted to shuffle songs from multiple artists at once? Spotify lets you shu
 
 ## Setup
 
+### Run with Docker (no local Python or Node setup)
+
+1. Install and open Docker Desktop.
+2. From the project directory, run `cp .env.example .env` and fill in your
+   Spotify app's Client ID and Client Secret in `.env`.
+3. In your Spotify app settings, register the redirect URI
+   `http://127.0.0.1:8000/callback`.
+4. Run `docker compose up --build`.
+5. Open http://127.0.0.1:5173.
+
+Keep the command running while using the app. Press Ctrl+C to stop, or run
+`docker compose down` in another terminal. After changing source files, restart
+with `docker compose up --build`.
+
+Docker installs the backend dependencies inside its image; you do not need to
+activate a virtual environment or run pip locally. Ports 5173 and 8000 must be
+available, so stop any existing local app servers first.
+
+### Local setup
+
 1. **Clone the repository:**
 
    ```bash
