@@ -19,7 +19,7 @@
 ## Interface
 
 - Original black two-panel layout with the artist builder on the left and playback on the right.
-- Original artist cards, rounded search, and white action buttons.
+- Original artist cards and rounded search, with green primary pill buttons, outlined secondary actions, compact filter states, and consistent input styling.
 - Mix settings, saved blends, queue preview, and device selection remain available.
 - Responsive stacked layout for smaller screens, visible keyboard focus, and
   reduced-motion support.

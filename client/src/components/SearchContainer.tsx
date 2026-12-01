@@ -100,7 +100,7 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="ab-search max-w-4xl mx-auto">
       {/* Search Section */}
       <div className="relative mb-8" ref={dropdownRef}>
         <div className="relative">
@@ -285,7 +285,7 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
           <button
             onClick={onShuffle}
             disabled={isLoading}
-            className="group relative inline-flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-black font-semibold py-3 px-6 rounded-full text-base transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg hover:shadow-xl"
+            className="ab-generate group relative inline-flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-black font-semibold py-3 px-6 rounded-full text-base transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg hover:shadow-xl"
           >
             {isLoading ? (
               <>
@@ -314,8 +314,8 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
 
       {/* Empty State */}
       {selectedArtists.length === 0 && !searchQuery && !isSearching && (
-        <div className="text-center py-20 animate-fade-in-up">
-          <div className="w-20 h-20 mx-auto mb-8 rounded-full bg-white/5 flex items-center justify-center backdrop-blur-sm">
+        <div className="ab-empty text-center py-12 animate-fade-in-up">
+          <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-white/5 flex items-center justify-center backdrop-blur-sm">
             <svg
               className="w-9 h-9 text-white/60"
               fill="none"
@@ -330,10 +330,10 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
               />
             </svg>
           </div>
-          <h3 className="text-2xl font-semibold text-white mb-3">
+          <h3 className="text-lg font-semibold text-white mb-2">
             Start by searching for artists
           </h3>
-          <p className="text-white/60 text-base max-w-md mx-auto leading-relaxed">
+          <p className="text-white/60 text-sm max-w-sm mx-auto leading-relaxed">
             Find your favorite artists and create a personalized music mix.
             Search above to get started.
           </p>

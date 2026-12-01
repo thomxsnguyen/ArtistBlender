@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import './controls.css';
 import { SearchContainer } from './components/SearchContainer';
 import { Login } from './components/Login';
 import { PlaybackControls } from './components/PlaybackControls';
@@ -78,36 +79,36 @@ export default function App() {
   }
   if (authenticated === null) return <main className="min-h-screen bg-black text-white p-10">Connecting to ArtistBlender…</main>;
   if (!authenticated) return <><Login />{error && <p role="alert" className="fixed bottom-0 bg-red-950 text-white p-4 w-full">{error}</p>}</>;
-  const field = 'bg-neutral-900 border border-white/30 rounded-lg p-2';
-  return <main className="min-h-screen bg-black text-white p-4 md:p-8"><div className="max-w-6xl mx-auto space-y-6">
-    <header className="flex flex-wrap justify-between gap-4"><div><h1 className="text-3xl font-bold">ArtistBlender</h1><p>Build a mix from your favorite artists.</p></div><div>{profile} <button className={field} onClick={() => perform(async () => { await api.post('/logout'); setAuthenticated(false); })}>Sign out</button></div></header>
+  const field = 'ab-control';
+  return <main className="artistblender min-h-screen bg-black text-white p-4 md:p-8"><div className="max-w-6xl mx-auto space-y-6">
+    <header className="ab-header flex flex-wrap justify-between gap-4"><div><h1 className="text-3xl font-bold">ArtistBlender</h1><p>Build a mix from your favorite artists.</p></div><div>{profile} <button className={field} onClick={() => perform(async () => { await api.post('/logout'); setAuthenticated(false); })}>Sign out</button></div></header>
     {error && <p role="alert" className="bg-red-950 p-4 rounded-lg">{error} <button onClick={() => setError('')}>Dismiss</button></p>}
     {notice && <p role="status" className="bg-green-950 p-4 rounded-lg">{notice}</p>}
     <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-      <section className="space-y-5 rounded-2xl bg-neutral-950 p-5 border border-white/10">
+      <section className="ab-builder space-y-5 rounded-2xl bg-neutral-950 p-5 border border-white/10">
         <h2 className="text-xl font-semibold">Your artists</h2>
         <SearchContainer selectedArtists={artists} onArtistsChange={next => { setArtists(next); setQueue([]); }} onShuffle={() => perform(async () => {
           const { data } = await api.post('/mix', { artists: artists.map(a => a.id), weights, count, excludeLive, excludeRemix, compilations, recent: stored('recentTracks', []) });
           setQueue(data.tracks); setPlaylistUrl(''); setNotice(data.notice || 'Your mix is ready. Review it below, then play.');
         })} isLoading={busy} showControls={!!track} />
-        <div className="flex flex-wrap gap-4"><label>Tracks <input aria-label="Track count" className={field + ' w-20'} type="number" min="1" max="100" value={count} onChange={e => setCount(Number(e.target.value))} /></label>
+        <div className="ab-options flex flex-wrap gap-4"><label className="ab-track-count">Tracks <input aria-label="Track count" className={field + ' w-20'} type="number" min="1" max="100" value={count} onChange={e => setCount(Number(e.target.value))} /></label>
         <label><input type="checkbox" checked={excludeLive} onChange={e => setExcludeLive(e.target.checked)} /> Exclude live</label>
         <label><input type="checkbox" checked={excludeRemix} onChange={e => setExcludeRemix(e.target.checked)} /> Exclude remixes</label>
         <label><input type="checkbox" checked={compilations} onChange={e => setCompilations(e.target.checked)} /> Include compilations</label></div>
         <p className="text-sm text-gray-400">Release filters use track titles and may miss unlabelled versions. Artist weights default to equal representation; small catalogs redistribute their remaining share.</p>
         {artists.map(a => <label key={a.id} className="flex justify-between gap-3">{a.name} weight <select className={field} value={weights[a.id] || 1} onChange={e => setWeights({ ...weights, [a.id]: Number(e.target.value) })}>{[1,2,3,4,5].map(n => <option key={n}>{n}</option>)}</select></label>)}
-        <div className="flex flex-wrap gap-2"><input aria-label="Blend or playlist name" placeholder="Name your blend" maxLength={100} className={field} value={name} onChange={e => setName(e.target.value)} /><button className={field} onClick={saveBlend}>Save blend</button></div>
+        <div className="ab-save flex flex-wrap gap-2"><input aria-label="Blend or playlist name" placeholder="Name your blend" maxLength={100} className={field} value={name} onChange={e => setName(e.target.value)} /><button className={field} onClick={saveBlend}>Save blend</button></div>
         <p className="text-sm text-gray-400">Saved blends and recent songs stay in this browser.</p>
         {saved.map(b => <div key={b.name} className="flex gap-3"><button className={field} onClick={() => { setName(b.name); setArtists(b.artists); setWeights(b.weights); setCount(b.count); setExcludeLive(b.excludeLive); setExcludeRemix(b.excludeRemix); setCompilations(b.compilations); setQueue([]); }}>{b.name}</button><button aria-label={'Delete ' + b.name} onClick={() => { const next = saved.filter(s => s.name !== b.name); try { localStorage.setItem('blends', JSON.stringify(next)); setSaved(next); } catch { setError('Browser storage is unavailable.'); } }}>Delete</button></div>)}
       </section>
-      <aside className="space-y-4 rounded-2xl bg-neutral-950 p-5 border border-white/10"><h2 className="text-xl">Playback</h2>
-        <label className="block">Spotify device <select className={field + ' w-full'} value={device} onChange={e => setDevice(e.target.value)}><option value="">Select a device</option>{devices.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+      <aside className="ab-playback space-y-4 rounded-2xl bg-neutral-950 p-5 border border-white/10"><h2 className="text-xl">Playback</h2>
+        <label className="ab-device block">Spotify device <select className={field + ' w-full'} value={device} onChange={e => setDevice(e.target.value)}><option value="">Select a device</option>{devices.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
         <button className={field} disabled={busy} onClick={() => perform(refreshDevices)}>Refresh devices</button>
         {!devices.length && <p>Open Spotify on your phone or computer, then refresh devices.</p>}
-        {track ? <><img className="rounded-xl w-full" src={track.album_image_url} alt={'Album artwork for ' + track.track_name} /><a href={track.track_url} target="_blank" rel="noreferrer">{track.track_name}</a><p>{track.artist_name}</p><PlaybackControls isPlaying={track.is_playing} onPlaybackAction={action => { if (!busy) void perform(async () => { await api.post('/playback/' + action, { device }); const { data } = await api.get('/current_track'); setTrack(data.show_controls ? data : null); }); }} /></> : <p>No track is playing yet.</p>}
+        {track ? <><img className="rounded-xl w-full" src={track.album_image_url} alt={'Album artwork for ' + track.track_name} /><a className="ab-track-title" href={track.track_url} target="_blank" rel="noreferrer">{track.track_name}</a><p>{track.artist_name}</p><PlaybackControls isPlaying={track.is_playing} onPlaybackAction={action => { if (!busy) void perform(async () => { await api.post('/playback/' + action, { device }); const { data } = await api.get('/current_track'); setTrack(data.show_controls ? data : null); }); }} /></> : <p>No track is playing yet.</p>}
       </aside>
     </div>
-    {!!queue.length && <section className="space-y-4"><h2 className="text-2xl">Queue preview · {queue.length} tracks</h2><div className="flex gap-3 flex-wrap"><button className={field} disabled={busy || !device} onClick={() => perform(async () => {
+    {!!queue.length && <section className="ab-queue space-y-4"><h2 className="text-2xl">Queue preview · {queue.length} tracks</h2><div className="flex gap-3 flex-wrap"><button className={field} data-primary="true" disabled={busy || !device} onClick={() => perform(async () => {
       await api.post('/start', { device, uris: queue.map(t => t.uri) });
       try { localStorage.setItem('recentTracks', JSON.stringify([...queue.map(t => t.uri), ...stored<string[]>('recentTracks', [])].slice(0, 500))); } catch { /* Playback is independent of browser storage. */ }
       setNotice('Playing your blend.');

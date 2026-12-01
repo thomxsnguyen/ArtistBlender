@@ -1,0 +1,53 @@
+/* Control polish scoped to the original two-panel ArtistBlender layout. */
+.artistblender { color-scheme: dark; }
+.artistblender .ab-header { align-items: center; padding: 5px 0 8px; }
+.artistblender .ab-header h1 { letter-spacing: -1px; }
+.artistblender .ab-header p { color: #a7a7a7; font-size: 14px; margin-top: 5px; }
+.artistblender .ab-header > div:last-child { display: flex; align-items: center; gap: 14px; font-size: 13px; color: #b3b3b3; }
+.artistblender .ab-builder, .artistblender .ab-playback { background: #111; border-color: #ffffff0f; padding: 24px; border-radius: 16px; }
+.artistblender .ab-playback { align-self: start; }
+.artistblender .ab-builder > h2, .artistblender .ab-playback > h2 { font-size: 18px; font-weight: 650; letter-spacing: -.3px; }
+.artistblender .ab-control { font: inherit; font-size: 13px; color: #f0f0f0; background: #242424; border: 1px solid #ffffff16; border-radius: 9px; padding: 10px 13px; min-height: 40px; transition: background .15s, border-color .15s, transform .15s; }
+.artistblender button.ab-control { border-radius: 999px; background: transparent; border-color: #666; font-size: 12px; font-weight: 650; padding: 9px 19px; cursor: pointer; }
+.artistblender button.ab-control:hover:not(:disabled) { border-color: #fff; background: #ffffff09; transform: translateY(-1px); }
+.artistblender .ab-control:disabled { opacity: .4; cursor: not-allowed; }
+.artistblender input.ab-control::placeholder { color: #929292; }
+.artistblender :is(button,a,input,select,summary):focus-visible { outline: 2px solid #1ed760; outline-offset: 3px; }
+.artistblender button:focus:not(:focus-visible) { outline: none; }
+.artistblender input.ab-control:focus { border-color: #a7a7a7; }
+.artistblender select.ab-control { cursor: pointer; padding-right: 30px; }
+.artistblender .ab-search input[role=combobox] { background: #222; border-color: transparent; font-size: 14px; padding-top: 13px; padding-bottom: 13px; }
+.artistblender .ab-search input[role=combobox]:hover { background: #282828; border-color: #ffffff25; }
+.artistblender .ab-search input[role=combobox]:focus { border-color: #b3b3b3; }
+.artistblender .ab-empty { padding-top: 36px; padding-bottom: 32px; }
+.artistblender .ab-empty p { color: #969696; line-height: 1.7; }
+.artistblender .ab-generate, .artistblender button[data-primary=true] { background: #1ed760; border: 1px solid transparent; color: #07170d; font-size: 13px; font-weight: 750; border-radius: 999px; padding: 12px 23px; box-shadow: none; }
+.artistblender .ab-generate:hover:not(:disabled), .artistblender button[data-primary=true]:hover:not(:disabled) { background: #3be477; border-color: transparent; color: #07170d; }
+.artistblender .ab-options { align-items: center; gap: 10px; padding-top: 20px; border-top: 1px solid #ffffff0d; }
+.artistblender .ab-options label { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: #aaa; }
+.artistblender .ab-options label:not(.ab-track-count) { padding: 8px 11px; border: 1px solid #ffffff16; border-radius: 999px; cursor: pointer; background: #191919; transition: border-color .15s, background .15s; }
+.artistblender .ab-options label:not(.ab-track-count):hover { border-color: #777; }
+.artistblender .ab-options label:has(input:checked) { border-color: #1ed76055; background: #1ed7600d; color: #dedede; }
+.artistblender input[type=checkbox] { accent-color: #1ed760; width: 13px; height: 13px; cursor: pointer; }
+.artistblender .ab-track-count { margin-right: 3px; }
+.artistblender .ab-track-count input { font-size: 12px; width: 66px; padding: 8px; min-height: 35px; }
+.artistblender .ab-builder > p.text-sm { font-size: 11px; line-height: 1.7; color: #8f8f8f; }
+.artistblender .ab-builder > label { align-items: center; font-size: 13px; color: #bbb; }
+.artistblender .ab-save { border-top: 1px solid #ffffff0d; padding-top: 20px; gap: 10px; }
+.artistblender .ab-save input { flex: 1; min-width: 130px; max-width: 330px; }
+.artistblender .ab-device { color: #a7a7a7; font-size: 11px; font-weight: 500; }
+.artistblender .ab-device select { display: block; margin-top: 8px; font-size: 13px; font-weight: 500; }
+.artistblender .ab-playback > button { min-height: 34px; padding: 7px 14px; font-size: 11px; }
+.artistblender .ab-playback > img { margin-top: 24px; border-radius: 10px; }
+.artistblender .ab-track-title { display: block; margin-top: 18px; font-size: 17px; font-weight: 650; letter-spacing: -.3px; line-height: 1.4; }
+.artistblender .ab-track-title:hover { text-decoration: underline; }
+.artistblender .ab-playback > p { font-size: 12px; color: #aaa; line-height: 1.6; margin-top: 6px; }
+.artistblender .ab-playback > div:last-child { margin-top: 23px; margin-bottom: 8px; }
+.artistblender .ab-queue { padding: 24px; background: #111; border: 1px solid #ffffff0f; border-radius: 16px; }
+.artistblender .ab-queue h2 { font-size: 18px; font-weight: 650; }
+.artistblender .ab-queue li { padding: 12px 8px; font-size: 13px; border-color: #ffffff0d; border-radius: 5px; }
+.artistblender .ab-queue li:hover { background: #ffffff06; }
+.artistblender .ab-queue li button { color: #aaa; font-size: 11px; padding: 4px 10px; border-radius: 99px; }
+.artistblender .ab-queue li button:hover { background: #ffffff0c; color: #fff; }
+@media(max-width:640px) { .artistblender .ab-builder, .artistblender .ab-playback, .artistblender .ab-queue { padding: 20px; } .artistblender .ab-header > div:last-child { gap: 9px; font-size: 11px; } .artistblender .ab-options { gap: 8px; } .artistblender .ab-options .ab-track-count { width: 100%; margin-bottom: 3px; } }
+@media(prefers-reduced-motion:reduce) { .artistblender *, .artistblender *::before, .artistblender *::after { animation: none !important; transition: none !important; } }
