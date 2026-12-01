@@ -178,7 +178,7 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
                 key={artist.id}
                 onClick={() => handleArtistSelect(artist)}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-all duration-300 text-left group hover:scale-[1.02] transform-gpu"
-                style={{ animationDelay: `${index * 50}ms` }}
+                style={{ animationDelay: `${index * 50}ms`, backgroundColor: index === activeIndex ? "rgba(255,255,255,0.08)" : undefined }}
               >
                 <div className="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center overflow-hidden">
                   {artist.image ? (

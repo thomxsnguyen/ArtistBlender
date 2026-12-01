@@ -14,26 +14,12 @@ export const Login: React.FC = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    // Logout when component mounts
-    const handleLogout = async () => {
-      try {
-        await spotifyApi.logout();
-      } catch (error) {
-        console.error("Logout failed:", error);
-      }
-    };
-    handleLogout();
-  }, []);
-
   const handleGetStarted = () => {
     setShowAuthModal(true);
   };
 
   const handleSpotifyLogin = () => {
-    // Redirect to Flask backend login endpoint
-    const backendUrl = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
-    window.location.href = backendUrl;
+    spotifyApi.login();
   };
 
   return (
