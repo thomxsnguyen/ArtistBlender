@@ -18,9 +18,9 @@
 
 ## Interface
 
-- Focused single-column mix builder with a muted lavender accent and compact artist chips.
-- Simple playback and saved-blend sections below the builder.
-- Inline track metadata, playback controls, and device selection.
+- Original black two-panel layout with the artist builder on the left and playback on the right.
+- Original artist cards, rounded search, and white action buttons.
+- Mix settings, saved blends, queue preview, and device selection remain available.
 - Responsive stacked layout for smaller screens, visible keyboard focus, and
   reduced-motion support.
 
