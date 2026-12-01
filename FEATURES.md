@@ -18,9 +18,9 @@
 
 ## Interface
 
-- Spotify-inspired charcoal workspace with a green primary action and compact controls.
-- Saved-blend library, mix builder, and now-playing panel on desktop.
-- Persistent bottom playback bar with track metadata and the selected device.
+- Focused single-column mix builder with a muted lavender accent and compact artist chips.
+- Simple playback and saved-blend sections below the builder.
+- Inline track metadata, playback controls, and device selection.
 - Responsive stacked layout for smaller screens, visible keyboard focus, and
   reduced-motion support.
 

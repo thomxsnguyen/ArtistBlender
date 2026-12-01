@@ -134,8 +134,8 @@ export const SearchContainer: React.FC<SearchContainerProps> = ({
       {selectedArtists.length > 0 ? <div className="selected-artists">{selectedArtists.map(artist => <div className="selected-artist" key={artist.id}>
         <div className="artist-image">{artist.image ? <img src={artist.image} alt="" /> : <span className="artist-fallback">♪</span>}<button aria-label={`Remove ${artist.name}`} onClick={() => handleRemoveArtist(artist.id)}>×</button></div>
         <strong>{artist.name}</strong><small>Artist</small>
-      </div>)}</div> : !searchQuery && <div className="artist-empty"><span className="empty-artist-stack"><span>♪</span><span>♫</span><span>♪</span></span><div><h3>Every great mix starts with a few favorites.</h3><p>Search above to add your first artist.</p></div></div>}
-      {!hideGenerate && selectedArtists.length > 0 && <button className="button button-green" disabled={isLoading} onClick={onShuffle}>{isLoading ? 'Creating your mix…' : 'Generate mix'}</button>}
+      </div>)}</div> : !searchQuery && <div className="artist-empty"><span className="empty-artist-stack"><span>♪</span><span>♫</span><span>♪</span></span><div><h3>Add a few artists to get started.</h3><p>Search above to add your first artist.</p></div></div>}
+      {!hideGenerate && selectedArtists.length > 0 && <button className="button button-primary" disabled={isLoading} onClick={onShuffle}>{isLoading ? 'Creating your mix…' : 'Generate mix'}</button>}
     </div>
   );
 };
