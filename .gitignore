@@ -55,3 +55,9 @@ venv/
 *.njsproj
 *.sln
 *.sw?
+
+# Deployment runtime credentials
+runtime.env
+images.env
+current-images.env
+previous-images.env

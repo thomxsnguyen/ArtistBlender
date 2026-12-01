@@ -1,69 +1,60 @@
-# ArtistBlender features
+# ArtistBlender implemented features
 
-This document separates functionality present in the repository from proposed
-improvements. The improvements discussed below have not been implemented.
+## Mix creation
 
-## Existing application functionality
+- Search Spotify artists with a 300 ms debounce, stale-request cancellation,
+  keyboard navigation, no-results feedback, and visible touch removal controls.
+- Select up to ten artists and keep selections after generating or playing a mix.
+- Generate between 1 and 100 tracks with equal artist representation by default.
+- Set artist weights from 1 to 5; redistribute unused shares from small catalogs.
+- Deduplicate track URIs and recording metadata; normalize remastered title variants.
+- Prefer tracks not included in the last 500 played selections in this browser,
+  falling back to recent tracks when catalogs are too small.
+- Include/exclude compilations and filter live/remix titles.
+- Paginate releases and album tracks; cache catalogs for 15 minutes with a
+  100-entry cap to reduce repeat API fetching.
+- Preview the generated queue and remove tracks before starting playback.
+- Explain when fewer tracks are available than requested.
 
-| Feature | Current behavior | Main files |
-| --- | --- | --- |
-| Spotify login | Redirects to Spotify authorization and processes the callback | `app.py`, `config.py` |
-| Profile and logout | Shows the signed-in user's name and picture; clears the app session on logout | `app.py`, `client/src/App.tsx` |
-| Artist search | Searches Spotify with a 300 ms debounce and displays artist names and images | `client/src/components/SearchContainer.tsx`, `app.py` |
-| Artist selection | Adds multiple artists, prevents duplicate selections, and supports removal | `client/src/components/SearchContainer.tsx` |
-| Blend generation | Retrieves artist releases, collects tracks, shuffles them, and starts up to 25 tracks | `app.py` |
-| Playback destination | Uses the first device returned by Spotify; reports when no device is found | `app.py` |
-| Playback controls | Supports play, pause, previous, and next | `client/src/components/PlaybackControls.tsx`, `app.py` |
-| Now playing | Displays track and artist information and album artwork; polls every five seconds | `client/src/App.tsx`, `app.py` |
-| Loading and error feedback | Shows loading states and blend errors | `client/src/App.tsx` |
+## Playback and reuse
 
-## Changes implemented during this setup
+- Select an available Spotify device and refresh the device list.
+- Start playback on that device and use play, pause, next, and previous controls.
+- Show current track metadata and artwork, polling without overlapping requests.
+- Save, restore, replace, and delete named blends in browser storage, including
+  track count, weights, and filters.
+- Save the preview queue as a private Spotify playlist and open it in Spotify.
+- Display actionable API errors, including reconnect and unavailable-device states.
 
-- Added `compose.yaml` to start the Python backend and React frontend together.
-- Added `client/Dockerfile.dev` using Node 22 and the npm lockfile.
-- Configured the frontend proxy through `API_PROXY_TARGET` so it can reach the
-  backend container while preserving local development defaults.
-- Exposed the frontend at `http://127.0.0.1:5173` and backend at
-  `http://127.0.0.1:8000`.
-- Added `.env.example` for Spotify credentials and the callback URI.
-- Updated Docker exclusions for environment files and client build artifacts.
-- Updated Git exclusions to allow committing `.env.example`.
-- Documented Docker setup in `README.md`.
+## Authentication and operation
 
-The existing backend Dockerfile installs Python dependencies inside the image.
-Users do not need to activate a local virtual environment or install them manually.
+- Spotify authorization code login with single-use OAuth state validation.
+- Server-side token storage isolated by session; refresh expired tokens through
+  SpotifyOAuth and clear tokens on logout.
+- Independent session signing secret via `SESSION_SECRET`, with a random
+  process-lifetime default for local development.
+- Configurable `FRONTEND_URL`, `REDIRECT_URI`, origins, and secure cookie settings.
+- `/health` endpoint, Docker Compose local startup, and production frontend image.
+- Current Spotify Development Mode search limits and playlist endpoints.
+- Automated algorithm and mocked API tests in `tests/test_app.py`.
 
-## Proposed functionality, in implementation order
+## Changes and commits
 
-| Priority | Feature | Acceptance criteria |
-| --- | --- | --- |
-| 1 | Balanced artist sampling | Allocate tracks evenly across selected artists where catalogs allow; define redistribution when an artist has too few tracks |
-| 1 | Deduplication | Prevent repeated track IDs and identify equivalent recordings across releases where metadata permits |
-| 1 | Persistent selections | Keep selected artists after playback starts and allow editing and reshuffling |
-| 1 | Device picker | Show available devices, allow an explicit choice, and use that destination for playback actions |
-| 1 | Actionable errors | Display reconnect, unavailable-device, and retry guidance instead of console-only failures |
-| 2 | Queue preview | Show the generated track list and allow removal before playback |
-| 2 | Saved blends | Save named artist combinations and restore or delete them |
-| 2 | Artist weights | Allow adjustable representation with clear defaults |
-| 2 | Mix length | Allow a validated track count and explain when fewer tracks are available |
-| 2 | Recent-song avoidance | Track recent selections and reduce repetition with an explicit fallback for small catalogs |
-| 3 | Release filters | Offer live, remix, and compilation preferences and explain metadata limitations |
-| 3 | Save as playlist | Create a Spotify playlist from the final mix after requesting the necessary authorization |
+Docker startup, feature implementation, and CI/CD are committed separately using
+short descriptive messages consistent with the repository history. See `git log`.
 
-## Reliability and accessibility work still needed
+## Demo limitations
 
-- Cancel stale search requests and add no-results and retry states.
-- Wire request cancellation into the authentication timeout.
-- Handle expired sessions consistently across API calls.
-- Review per-user token storage and OAuth state validation before multi-user use.
-- Use a separate application session secret.
-- Cache catalog responses with expiry and respect upstream retry instructions.
-- Support keyboard navigation, accessible icon labels, and visible touch controls.
-- Add focused automated tests for blend balance, duplicates, sessions, and devices.
-
-## Current limitations
-
-Selections clear after a successful blend. Large catalogs can dominate a mix.
-Duplicate recordings can appear, album-track pagination is incomplete, and some
-playback failures only reach the console. The Docker frontend runs Vite's
-development server; it is a local development setup.
+- Spotify login, account access, an available device, and upstream availability
+  are necessary for real music playback. Automated tests mock Spotify.
+- Deduplication uses ISRC when supplied, otherwise normalized title plus artist
+  IDs. Metadata differences can still leave equivalent recordings in a mix.
+- Live/remix filtering uses titles and cannot identify unlabelled versions.
+- Queue preview is the generated mix, not a live synchronized Spotify queue.
+- Saved blends and history are browser-local, not synchronized between accounts
+  or devices. Generated queues are not persisted across reloads.
+- Tokens are held in memory for the demo's single backend worker. A restart
+  requires login; horizontal scaling requires a shared token store.
+- First-time large-catalog mixes can take time and encounter Spotify rate limits.
+- Backend tests, frontend lint/build, and Docker smoke checks do not replace a
+  real-account sign-in and playback rehearsal before presenting.

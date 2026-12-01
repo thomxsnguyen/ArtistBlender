@@ -14,3 +14,7 @@ artistblender-react/dist/
 .DS_Store
 .git/
 .gitignore
+runtime.env
+images.env
+current-images.env
+previous-images.env

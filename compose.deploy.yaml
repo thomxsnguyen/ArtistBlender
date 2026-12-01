@@ -1,0 +1,26 @@
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE to an immutable image reference}
+    restart: unless-stopped
+    environment:
+      CLIENT_ID: ${CLIENT_ID:?Set CLIENT_ID}
+      CLIENT_SECRET: ${CLIENT_SECRET:?Set CLIENT_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET}
+      REDIRECT_URI: ${REDIRECT_URI:?Set REDIRECT_URI}
+      FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL}
+      CORS_ORIGINS: ${FRONTEND_URL}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      PORT: "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE to an immutable image reference}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy

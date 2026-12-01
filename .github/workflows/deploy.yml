@@ -1,0 +1,71 @@
+name: deploy verified images
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        required: true
+      build_run_id:
+        description: Successful checks and images run ID containing deployment-images
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: verify build provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > run.json
+          python -c "import json; r=json.load(open('run.json')); assert r['conclusion']=='success' and r['head_branch']=='main' and r['path']=='.github/workflows/ci.yml'"
+      - uses: actions/download-artifact@v4
+        with:
+          name: deployment-images
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
+      - name: configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: deploy and verify, or roll back
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          scp compose.deploy.yaml images.env "$USER@$HOST:/opt/artistblender/"
+          ssh "$USER@$HOST" 'bash -s' <<'REMOTE'
+          set -eu
+          cd /opt/artistblender
+          compose() { docker compose --env-file runtime.env --env-file images.env -f compose.deploy.yaml "$@"; }
+          rollback() {
+            if [ -f previous-images.env ]; then
+              cp previous-images.env images.env
+              compose up -d --wait
+            fi
+          }
+          trap rollback ERR
+          if [ -f current-images.env ]; then cp current-images.env previous-images.env; fi
+          compose pull
+          compose up -d --wait --wait-timeout 120
+          port=$(sed -n 's/^HTTP_PORT=//p' runtime.env)
+          port=${port:-5173}
+          curl --fail "http://127.0.0.1:$port/api/health"
+          curl --fail "http://127.0.0.1:$port/" > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/api/profile")" = 401
+          cp images.env current-images.env
+          REMOTE

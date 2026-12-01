@@ -1,106 +1,69 @@
-# ArtistBlender 🎵
+# ArtistBlender
 
-Ever wanted to shuffle songs from multiple artists at once? Spotify lets you shuffle one artist's tracks, but if you want to mix several artists together, you're stuck manually creating a playlist. This app fixes that. Just pick your artists, hit blend, and you're good to go.
+Build a mix from multiple Spotify artists, preview the queue, choose a playback
+device, and play or save the result as a private Spotify playlist.
 
-## Prerequisites
-
-- Python 3.x
-- Node.js and npm
-- Spotify Developer Account (for API credentials)
-
-## Setup
-
-### Run with Docker (no local Python or Node setup)
+## Run the demo
 
 1. Install and open Docker Desktop.
-2. From the project directory, run `cp .env.example .env` and fill in your
-   Spotify app's Client ID and Client Secret in `.env`.
-3. In your Spotify app settings, register the redirect URI
-   `http://127.0.0.1:8000/callback`.
-4. Run `docker compose up --build`.
-5. Open http://127.0.0.1:5173.
-
-Keep the command running while using the app. Press Ctrl+C to stop, or run
-`docker compose down` in another terminal. After changing source files, restart
-with `docker compose up --build`.
-
-Docker installs the backend dependencies inside its image; you do not need to
-activate a virtual environment or run pip locally. Ports 5173 and 8000 must be
-available, so stop any existing local app servers first.
-
-### Local setup
-
-1. **Clone the repository:**
+2. From this directory, run `cp .env.example .env` if you have not configured it yet.
+3. Set your Spotify app's `CLIENT_ID` and `CLIENT_SECRET` in `.env`.
+4. Register `http://127.0.0.1:8000/callback` in the Spotify app's redirect settings.
+5. Run:
 
    ```bash
-   git clone <repository-url>
-   cd ArtistBlender
+   docker compose up -d --build
    ```
 
-2. **Create a Python virtual environment:**
+6. Open **http://127.0.0.1:5173** and sign in. Open Spotify on your playback device.
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   ```
-
-3. **Install Python dependencies:**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configure Spotify API credentials:**
-   - Create a Spotify App at https://developer.spotify.com/dashboard
-   - Update `config.py` with your Client ID and Client Secret
-
-## How to Run
-
-### Quick Start (Recommended)
-
-Run both the backend and frontend with a single command:
+No local Python environment or npm command is needed. Stop old local servers if
+ports 5173 or 8000 are already occupied. To stop Docker services:
 
 ```bash
-./start-dev.sh
+docker compose down
 ```
 
-This will:
+After source changes, repeat `docker compose up -d --build`. Backend restarts
+clear demo login sessions, so sign in again. `./start-dev.sh` runs the same setup
+in the foreground; Ctrl+C stops it.
 
-- Start the Flask backend on `http://localhost:5000`
-- Automatically install React dependencies if needed
-- Start the React frontend on `http://localhost:5173`
+## Demo walkthrough
 
-**To stop:** Press `Ctrl+C`
+1. Search for two or three artists and select them. Use arrow keys and Enter in
+   search, or click a result.
+2. Choose the track count, artist weights, and optional release filters.
+3. Click **Generate mix**. Check the queue and remove any unwanted tracks.
+4. Refresh devices, choose your Spotify device, and click **Play mix**.
+5. Use the playback controls and check the now-playing panel.
+6. Enter a name and save the blend in this browser, or save the queue as a private
+   Spotify playlist. Reload a saved blend to generate another mix.
 
-If you get a permission error, make the script executable first:
+If no devices appear, open Spotify and start a track, then refresh devices.
+Playback depends on your Spotify account and app permissions. Spotify Development
+Mode also requires an active Premium subscription for the app owner and limits
+new apps to five authorized users; see the
+[Spotify migration guide](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide).
+
+## Verification
 
 ```bash
-chmod +x start-dev.sh
-./start-dev.sh
+# Existing Docker backend: mocked API and algorithm tests
+ docker compose exec -T backend python -m unittest discover -s tests -v
+
+# Frontend checks without a local Node installation
+ docker compose exec -T frontend npm run lint
+ docker compose exec -T frontend npm run build
 ```
 
-### Manual Start
+## Documentation
 
-If you prefer to run the servers separately:
+- [Features and limitations](FEATURES.md)
+- [CI/CD setup and deployment](CI_CD.md)
 
-**Terminal 1 - Flask Backend:**
+## Demo storage
 
-```bash
-source .venv/bin/activate
-python app.py
-```
-
-**Terminal 2 - React Frontend:**
-
-```bash
-cd artistblender-react
-npm install  # First time only
-npm run dev
-```
-
-## Usage
-
-1. Open your browser to `http://localhost:5173`
-2. Search for and select multiple artists
-3. Click "Blend & Play" to start shuffling songs from all selected artists
-4. Enjoy your blended playlist!
+Saved blends and recent tracks use this browser's local storage. Login tokens
+remain in the backend process, isolated by session. This demo uses one backend
+worker; restarting it requires signing in again. Durable multi-worker token
+storage and account-based blend synchronization are outside this implementation.
