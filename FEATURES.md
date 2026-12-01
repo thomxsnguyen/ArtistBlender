@@ -16,6 +16,14 @@
 - Preview the generated queue and remove tracks before starting playback.
 - Explain when fewer tracks are available than requested.
 
+## Interface
+
+- Spotify-inspired charcoal workspace with a green primary action and compact controls.
+- Saved-blend library, mix builder, and now-playing panel on desktop.
+- Persistent bottom playback bar with track metadata and the selected device.
+- Responsive stacked layout for smaller screens, visible keyboard focus, and
+  reduced-motion support.
+
 ## Playback and reuse
 
 - Select an available Spotify device and refresh the device list.
