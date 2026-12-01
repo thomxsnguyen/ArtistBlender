@@ -67,3 +67,23 @@ Saved blends and recent tracks use this browser's local storage. Login tokens
 remain in the backend process, isolated by session. This demo uses one backend
 worker; restarting it requires signing in again. Durable multi-worker token
 storage and account-based blend synchronization are outside this implementation.
+
+## Optional custom local URL (Mac)
+
+Run `./setup-local-host.sh` in Terminal. It asks for your Mac administrator
+password to add `127.0.0.1 artistblender.local` to `/etc/hosts`, then starts the
+Docker configuration serving **http://artistblender.local** on port 80.
+
+Keep Spotify's registered redirect as `http://127.0.0.1:8000/callback`. The backend
+relays that callback to the custom hostname, where the login session is validated.
+Sign in again at the custom address; existing loopback cookies do not carry over.
+
+For future starts and stops use:
+
+```bash
+docker compose -f compose.yaml -f compose.local.yaml up -d --build
+docker compose -f compose.yaml -f compose.local.yaml down
+```
+
+Port 80 must be free. This address works only on this Mac. To return to the
+standard URL, stop the custom setup and run `docker compose up -d --build`.

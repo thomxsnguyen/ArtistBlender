@@ -3,6 +3,7 @@ import secrets
 from requests.exceptions import RequestException
 import time
 from functools import wraps
+from urllib.parse import urlparse, urlencode
 
 import spotipy
 from spotipy.cache_handler import CacheHandler
@@ -94,6 +95,16 @@ def login():
 
 @app.get('/callback')
 def callback():
+    # The optional local hostname receives its own session cookie. Spotify still
+    # returns to the registered loopback URL, so relay back before reading state.
+    local_origin = os.environ.get('LOCAL_CALLBACK_ORIGIN', '').rstrip('/')
+    if local_origin and urlparse(request.host_url).hostname in ('127.0.0.1', '::1'):
+        response = redirect(local_origin + '/api/callback?' + urlencode({
+            key: request.args[key] for key in ('code', 'state', 'error') if key in request.args
+        }))
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Cache-Control'] = 'no-store'
+        return response
     expected = session.pop('oauth_state', None)
     if not expected or not secrets.compare_digest(expected, request.args.get('state', '')):
         return jsonify(error='Invalid login state. Please start sign-in again.'), 400

@@ -1,0 +1,10 @@
+# Use alongside compose.yaml for the optional local hostname.
+services:
+  backend:
+    environment:
+      FRONTEND_URL: http://artistblender.local
+      CORS_ORIGINS: http://artistblender.local
+      LOCAL_CALLBACK_ORIGIN: http://artistblender.local
+  frontend:
+    ports:
+      - "127.0.0.1:80:5173"

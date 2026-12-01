@@ -46,6 +46,15 @@ class ApiTests(unittest.TestCase):
     def test_oauth_state_rejected(self):
         self.assertEqual(self.client.get('/callback?code=x&state=wrong').status_code, 400)
 
+    def test_local_callback_relay_preserves_state(self):
+        with patch.dict(os.environ, {'LOCAL_CALLBACK_ORIGIN': 'http://artistblender.local'}):
+            response = self.client.get('/callback?code=test&state=nonce', base_url='http://127.0.0.1:8000')
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.location, 'http://artistblender.local/api/callback?code=test&state=nonce')
+            self.assertEqual(response.headers['Cache-Control'], 'no-store')
+            response = self.client.get('/callback?code=test&state=wrong', base_url='http://artistblender.local')
+            self.assertEqual(response.status_code, 400)
+
     def test_token_isolation(self):
         with app.test_request_context():
             from flask import session
