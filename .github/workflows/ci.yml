@@ -45,8 +45,8 @@ jobs:
       - run: docker compose up -d --build
       - name: smoke check
         run: |
-          curl --retry 20 --retry-connrefused --retry-delay 2 --fail http://127.0.0.1:5173/
-          curl --retry 10 --retry-connrefused --retry-delay 2 --fail http://127.0.0.1:5173/api/health
+          curl --retry 20 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:5173/
+          curl --retry 10 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:5173/api/health
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5173/api/profile)" = 401
       - if: always()
         run: docker compose down
